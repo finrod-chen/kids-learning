@@ -44,7 +44,7 @@ const J = (d, s = 200) => new Response(JSON.stringify(d), { status: s, headers: 
 const QID = /^kids-(g[13])-(\d{4}W\d{2}|\d{8})-(sci|lit|vocab)-q(\d{1,2})$/;
 const DAYS = 7;
 const MAX_USERS = 8;
-const STATE_KEYS = ["math", "news", "chores", "chpts", "chrw", "chbank", "write", "stick", "life"];
+const STATE_KEYS = ["math", "news", "chores", "chpts", "chrw", "chbank", "write", "stick", "life", "lm"];
 const daysOf = (url) => { const n = Number(url.searchParams.get("days")); return n >= 1 ? Math.min(60, Math.floor(n)) : DAYS; };
 function cutoff(days = DAYS) { const d = new Date(Date.now() + 8 * 3600000 - (days - 1) * 86400000); return d.toISOString().slice(0, 10).replace(/-/g, ""); }
 function today() { return new Date(Date.now() + 8 * 3600000).toISOString().slice(0, 10).replace(/-/g, ""); }

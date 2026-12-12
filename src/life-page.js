@@ -7,6 +7,7 @@ import { WD_JS } from "./write-data.js";
 import { HOL_JS } from "./hol-lib.js";
 import { HBG } from "./shared.js";
 import { LIFE_DATA } from "./life-data.js";
+import { LM_CSS, LM_JS } from "./lifemath-lib.js";
 
 export const LIFE_CSS = `
 .lf-wk{font-family:var(--ui);font-size:15px;color:var(--muted);text-align:center;margin:2px 0 10px}
@@ -49,13 +50,13 @@ export const LIFE_CSS = `
 .lf-btns{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;margin-top:14px}
 `;
 
-const head = spaHead({ title: "生活芽｜芽芽學堂", icon: "/img/life-32.png" }) + LIFE_CSS;
+const head = spaHead({ title: "生活芽｜芽芽學堂", icon: "/img/life-32.png" }) + LIFE_CSS + LM_CSS;
 
 const SHELL_A = `
 const JH = {"content-type":"application/json"};
 window.zyDrawer = (t, z) => zy({t: t, z: z});
 const LIFE = ${JSON.stringify(LIFE_DATA)};
-const state = { view:"home", station:"life", grade:null, usersLoaded:false, user:null, users:[], sprout:{n:0,last:""}, life:{}, q:null, topic:null, speaking:false, fs:{g3:30,g1:34}, toast:null, watering:false };
+const state = { view:"home", station:"life", grade:null, usersLoaded:false, user:null, users:[], sprout:{n:0,last:""}, life:{}, lm:{}, lq:null, q:null, topic:null, speaking:false, fs:{g3:30,g1:34}, toast:null, watering:false };
 const app = document.getElementById("app");
 function api(path, body){ return fetch(path, {method:"POST", headers:JH, body:JSON.stringify(body)}); }
 function go(view, extra){ stopSpeak(); Object.assign(state, extra||{}); state.view = view; render(); window.scrollTo({top:0}); }
@@ -96,6 +97,7 @@ function viewHome(){
   const done = lifeDone(cur.id);
   let h = '<div class="hello hq">' + zy(LIFE.ui.week) + '</div><div class="lf-wk">' + lifeWeekLabel() + '</div>';
   h += '<button class="lf-this" data-act="topic" data-id="' + cur.id + '">' + emBox(cur) + '<span class="lf-tt"><span class="lf-cat">' + esc(LCAT[cur.c].e + " " + LCAT[cur.c].t.t) + '</span><span class="lf-name">' + zy(cur.t) + '</span><span class="lf-st' + (done?" done":"") + '">' + (done ? "✓ 做過了，可以再複習" : "還沒做，來看看吧") + '</span></span></button>';
+  h += lmCard();
   if (past.length) {
     h += '<div class="lf-h2">' + zy(LIFE.ui.past) + '</div><div class="lf-past">' + past.map(t => '<button class="lf-chip" data-act="topic" data-id="' + t.id + '">' + emBox(t) + '<span class="nm">' + zy(t.t) + '</span>' + (lifeDone(t.id) ? '<span class="ck" aria-label="做過了">✅</span>' : '') + '</button>').join("") + '</div>';
   }
@@ -145,7 +147,7 @@ function note(msg){ app.className = "wrap"; app.innerHTML = header() + '<div cla
 function render(){
   if (!state.usersLoaded || !state.user) return;
   const v = state.view;
-  app.innerHTML = header() + (v==="topic" ? viewTopic() : v==="quiz" ? viewQuiz() : v==="done" ? viewDone() : viewHome());
+  app.innerHTML = header() + (v==="topic" ? viewTopic() : v==="quiz" ? viewQuiz() : v==="done" ? viewDone() : v==="lmq" ? viewLmQ() : v==="lmdone" ? viewLmDone() : viewHome());
   spToast();
   app.className = "wrap " + (state.user.grade||"") + " s-life";
   app.style.removeProperty("--fs");
@@ -154,9 +156,10 @@ function startQuiz(id){ go("quiz", {topic:id, q:{id:id, i:0, ok:0, pick:null}});
 app.addEventListener("click", e => {
   const b = e.target.closest("[data-act]"); if (!b) return;
   const act = b.dataset.act, q = state.q;
+  if (lmAct(act, b)) return;
   if (act==="topic") go("topic", {topic:b.dataset.id});
-  else if (act==="home") go("home", {q:null, topic:null});
-  else if (act==="back") { if (state.view==="topic") go("home", {q:null, topic:null}); else go("topic", {q:null}); }
+  else if (act==="home") go("home", {q:null, topic:null, lq:null});
+  else if (act==="back") { if (state.view==="topic" || state.view==="lmq" || state.view==="lmdone") go("home", {q:null, topic:null}); else go("topic", {q:null}); }
   else if (act==="say") { if (state.speaking) stopSpeak(); else { const t = LTOP[state.topic]; speakList([plain(t.t)].concat(ptsPlain(t)).concat([plain(t.rule)])); } }
   else if (act==="start") startQuiz(b.dataset.id || (q && q.id) || state.topic);
   else if (act==="opt") { if (q.pick !== null) return; q.pick = Number(b.dataset.i); if (q.pick === LTOP[q.id].qs[q.i].a) q.ok++; render(); }
@@ -184,7 +187,7 @@ holInit();
     state.user = me;
     const rs = await fetch("/api/state?uid=" + encodeURIComponent(uid), {cache:"no-store"});
     if (rs.status === 401) return note(lockedMsg);
-    if (rs.ok) { const j = await rs.json(); state.sprout = j.sprout || {n:0,last:""}; state.life = j.life || {}; }
+    if (rs.ok) { const j = await rs.json(); state.sprout = j.sprout || {n:0,last:""}; state.life = j.life || {}; state.lm = j.lm || {}; }
     state.usersLoaded = true;
     go("home");
   } catch (_) { note("生活芽打不開，請檢查網路後重新整理。"); }
@@ -193,4 +196,4 @@ holInit();
 
 const BODY = "</style></head><body><div class=\"wrap\" id=\"app\" aria-live=\"polite\"><div class=\"note\">載入中…</div></div>\n<script>\n";
 
-export default head + BODY + SHELL_A + SPA_LIB_JS + WD_JS + HOL_JS + SHELL_B + "</script></body></html>";
+export default head + BODY + SHELL_A + SPA_LIB_JS + WD_JS + HOL_JS + LM_JS + SHELL_B + "</script></body></html>";
