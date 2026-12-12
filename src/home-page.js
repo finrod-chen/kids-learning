@@ -32,7 +32,32 @@ const MASCOT_CSS = `
 @media (max-width:600px){.mc-img{width:170px;height:170px}.mc-bubble{font-size:22px}}
 `;
 
-const head = spaHead({ title: "芽芽學堂", icon: "/img/main-32.png" }) + STK_CSS + MASCOT_CSS;
+
+// 芽芽每日招呼的彈窗（每個孩子每天第一次進首頁，內容由 /api/hello 決定）
+const HELLO_CSS = `
+.hlo{position:fixed;top:0;left:0;right:0;bottom:0;z-index:210;background:rgba(20,24,40,.55);display:flex;align-items:center;justify-content:center;padding:84px 16px 16px;box-sizing:border-box;-webkit-tap-highlight-color:transparent;overflow-y:auto}
+.hlobox{position:relative;width:100%;max-width:460px;margin:auto 0;box-sizing:border-box;background:var(--card);border:3px solid var(--navy);border-radius:30px;box-shadow:0 6px 0 var(--navy);padding:74px 18px 18px;text-align:center;animation:hloin .45s cubic-bezier(.2,1.4,.4,1)}
+.hlomas{position:absolute;top:-72px;left:50%;width:140px;height:140px;margin-left:-70px;object-fit:contain;filter:drop-shadow(0 6px 8px rgba(38,57,107,.2));animation:hlohop 1.6s ease-in-out .4s 2}
+.hlohi{font-size:24px;line-height:2.1}
+.hlotag{display:inline-block;font-family:var(--ui);font-size:16px;font-weight:600;color:var(--acc);background:var(--acc-soft);border-radius:999px;padding:2px 14px;margin:2px 0 6px}
+.hlosay{font-size:26px;line-height:2.15}
+.hloqt{margin:8px 0;padding:6px 12px;border-radius:18px;background:var(--acc-soft);font-size:26px;line-height:2.15}
+.hlobar{height:16px;border-radius:999px;background:var(--line);overflow:hidden;margin:10px 6px 2px}
+.hlobar i{display:block;height:100%;background:var(--acc);border-radius:999px}
+.hlobn{font-family:var(--ui);font-weight:700;font-size:17px;color:var(--acc)}
+.hloopts{display:grid;gap:8px;margin:8px 0}
+.hloopts button{font:inherit;font-size:24px;line-height:2;text-align:left;padding:2px 14px;border-radius:18px;border:2px solid var(--line);background:var(--card);color:var(--ink);min-height:52px;-webkit-appearance:none;appearance:none}
+.hloopts button.ok{border-color:var(--g3);background:var(--g3-soft)}
+.hloopts button.ans{border-color:var(--pencil);background:var(--acc-soft)}
+.hlofb{font-size:24px;line-height:2.1;color:var(--acc)}
+.hlobox .tools{justify-content:center;margin-top:12px}
+.hlobox .btn.hlogo{background:var(--acc);border-color:var(--acc);color:#fff}
+@keyframes hloin{from{transform:translateY(30px) scale(.9);opacity:0}to{transform:none;opacity:1}}
+@keyframes hlohop{0%,100%{transform:translateY(0)}30%{transform:translateY(-14px)}}
+@media (prefers-reduced-motion:reduce){.hlobox,.hlomas{animation:none}}
+@media (max-width:600px){.hlosay,.hloqt{font-size:23px}.hloopts button{font-size:21px}}
+`;
+const head = spaHead({ title: "芽芽學堂", icon: "/img/main-32.png" }) + STK_CSS + MASCOT_CSS + HELLO_CSS;
 
 const SHELL_A = `
 const MASCOT = ${JSON.stringify(MASCOT_DATA)};
@@ -46,6 +71,7 @@ function go(view){ if (view==="stk") { location.href = "/stk"; return; } state.v
 const SHELL_B = `
 const LIFE_ST = ${JSON.stringify({st: LIFE_DATA.st, sub: LIFE_DATA.sub})};
 const MOOD = {st:{t:"心情芽",z:"ㄒㄧㄣ|ㄑㄧㄥˊ|ㄧㄚˊ"}, sub:{t:"今天心情怎麼樣？一起來練習",z:"ㄐㄧㄣ|ㄊㄧㄢ|ㄒㄧㄣ|ㄑㄧㄥˊ|ㄗㄣˇ|ㄇㄜ˙|ㄧㄤˋ||ㄧˋ|ㄑㄧˇ|ㄌㄞˊ|ㄌㄧㄢˋ|ㄒㄧˊ"}};
+const HLO_UI = {say:{t:"聽芽芽說",z:"ㄊㄧㄥ|ㄧㄚˊ|ㄧㄚˊ|ㄕㄨㄛ"}, go:{t:"好，去學習吧！",z:"ㄏㄠˇ||ㄑㄩˋ|ㄒㄩㄝˊ|ㄒㄧˊ|ㄅㄚ˙|"}};
 const CARE = {st:{t:"照顧芽",z:"ㄓㄠˋ|ㄍㄨˋ|ㄧㄚˊ"}, sub:{t:"今天你幫了誰？記下來",z:"ㄐㄧㄣ|ㄊㄧㄢ|ㄋㄧˇ|ㄅㄤ|ㄌㄜ˙|ㄕㄟˊ||ㄐㄧˋ|ㄒㄧㄚˋ|ㄌㄞˊ"}};
 const CHAT = {st:{t:"聊聊芽",z:"ㄌㄧㄠˊ|ㄌㄧㄠˊ|ㄧㄚˊ"}, sub:{t:"跟苗苗聊天，什麼都可以問",z:"ㄍㄣ|ㄇㄧㄠˊ|ㄇㄧㄠˊ|ㄌㄧㄠˊ|ㄊㄧㄢ||ㄕㄣˊ|ㄇㄜ˙|ㄉㄡ|ㄎㄜˇ|ㄧˇ|ㄨㄣˋ"}};
 function stationList(){
@@ -103,6 +129,52 @@ function viewHub(){
     + (HOL ? holCard() : "") + viewSprouts() + viewStkHub()
     + '<div class="hello hq">' + U("hubQ") + '</div><div class="stations">' + stationList() + '</div>' + note + PARENT_LINK;
 }
+function zyWrap(o, a, b){ const z = Array.isArray(o.z) ? o.z.join("|") : String(o.z||""); return {t: a + o.t + b, z: "|" + z + "|"}; }
+async function hubPops(){
+  const u = state.user;
+  if (!u || state.view!=="hub" || state.helloUid===u.id) { if (!state.helloOn) stkPop(); return; }
+  state.helloUid = u.id;
+  let card = null;
+  try { const r = await api("/api/hello", {uid: u.id}); if (r.ok) card = (await r.json()).card; } catch(_) {}
+  if (card && state.user && state.user.id===u.id && state.view==="hub") helloShow(card); else stkPop();
+}
+function helloSpeech(c){
+  const t = [c.hi.t];
+  (c.say||[]).forEach(s => t.push(s.t)); if (c.quote) t.push(c.quote.t); (c.after||[]).forEach(s => t.push(s.t));
+  if (c.quiz) { t.push(c.quiz.q.t); c.quiz.opts.forEach(o => t.push(o.k + "，" + o.t)); }
+  return t.map(x => x.replace(/[《》「」…]/g, ""));
+}
+function helloShow(c){
+  state.helloOn = true;
+  const el = document.createElement("div"); el.className = "hlo"; el.setAttribute("role","dialog"); el.setAttribute("aria-modal","true"); el.setAttribute("aria-label","芽芽的每日招呼");
+  let h = '<div class="hlobox"><img class="hlomas" src="/img/mascot-512.webp" alt="" width="140" height="140">';
+  h += '<div class="hlohi">' + zy(c.hi) + '</div><div class="hlotag">' + esc(c.icon||"") + ' ' + zy(c.tag) + '</div>';
+  (c.say||[]).forEach(s => h += '<div class="hlosay">' + zy(s) + '</div>');
+  if (c.quote) h += '<div class="hloqt">' + zy(c.quote) + '</div>';
+  if (c.bar) { const n = +c.bar[0]||0, g = +c.bar[1]||1; h += '<div class="hlobar" role="img" aria-label="' + n + ' / ' + g + '"><i style="width:' + Math.min(100, Math.round(n/g*100)) + '%"></i></div><div class="hlobn">' + n + ' / ' + g + '</div>'; }
+  if (c.quiz) {
+    if (c.quiz.title && c.quiz.title.t) h += '<div class="hlosay">' + zy(zyWrap(c.quiz.title, "《", "》")) + '</div>';
+    h += '<div class="hlosay">' + zy(c.quiz.q) + '</div><div class="hloopts">' + c.quiz.opts.map(o => '<button type="button" data-hk="' + esc(o.k) + '">' + esc(o.k) + '. ' + zy(o) + '</button>').join("") + '</div><div class="hlofb" aria-live="polite"></div>';
+  }
+  (c.after||[]).forEach(s => h += '<div class="hlosay">' + zy(s) + '</div>');
+  h += '<div class="tools"><button type="button" class="btn" data-hl="say">🔊 ' + zy(HLO_UI.say) + '</button><button type="button" class="btn hlogo" data-hl="go">' + zy(HLO_UI.go) + '</button></div></div>';
+  el.innerHTML = h; document.body.appendChild(el);
+  const close = () => { try { stopSpeak(); } catch(_) {} el.remove(); state.helloOn = false; setTimeout(stkPop, 350); };
+  el.addEventListener("click", e => {
+    if (e.target === el) { close(); return; }
+    const k = e.target.closest("[data-hk]");
+    if (k && c.quiz && !el.dataset.done) {
+      el.dataset.done = "1"; const ok = k.dataset.hk === c.quiz.ans;
+      el.querySelectorAll("[data-hk]").forEach(b => { b.disabled = true; if (b.dataset.hk === c.quiz.ans) b.classList.add(ok ? "ok" : "ans"); });
+      const m = ok ? c.quiz.ok : c.quiz.no; el.querySelector(".hlofb").innerHTML = zy(m);
+      try { stopSpeak(); speakList([plain(m)]); } catch(_) {}
+      return;
+    }
+    const b = e.target.closest("[data-hl]"); if (!b) return;
+    if (b.dataset.hl === "say") { try { stopSpeak(); speakList(helloSpeech(c)); } catch(_) {} }
+    else close();
+  });
+}
 function gateOpen(kind){
   const back = state.view==="gpin" ? "hub" : state.view;
   fetch("/api/pin", {cache:"no-store"}).then(r => r.ok ? r.json() : {set:true}).catch(() => ({set:true})).then(j => {
@@ -125,7 +197,7 @@ function render(){
   app.innerHTML = html;
   app.className = "wrap " + (state.user ? state.user.grade||"" : "");
   app.style.removeProperty("--fs");
-  if (v==="hub") setTimeout(stkPop, 400);
+  if (v==="hub") setTimeout(hubPops, 400);
 }
 async function pinSubmit(){
   state.pinBusy = true;
