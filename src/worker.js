@@ -17,6 +17,7 @@ import FORTUNE_PAGE from "./fortune-page.js";
 import LIFE_PARENT_PAGE from "./life-parent-page.js";
 import { withShell } from "./shared.js";
 import CARE_IMG from "./care-img.js";
+import { helloToday } from "./hello-lib.js";
 const XQ_SHELL = withShell(XQ_PAGE, "xinqing");
 const CARE_SHELL = withShell(CARE_PAGE, "care");
 const SHELF_SHELL = withShell(SHELF_PAGE, "shelf");
@@ -415,6 +416,15 @@ export default {
       await env.DB.prepare("INSERT INTO ustate (uid, k, v, updated_at) VALUES (?1, ?2, ?3, ?4) ON CONFLICT(uid, k) DO UPDATE SET v = excluded.v, updated_at = excluded.updated_at")
         .bind(uid, key, v, new Date().toISOString()).run();
       return J({ ok: true });
+    }
+    /* ---- 芽芽每日招呼：每個孩子每天第一次進首頁時回一則（同時記下今天看過了），看過就回 null ---- */
+    if (req.method === "POST" && p === "/api/hello") {
+      const { body, err } = await readBody(req, 256); if (err) return err;
+      const u = await getUser(env, body.uid); if (!u) return J({ error: "no_user" }, 404);
+      const d = today(), { card, h } = await helloToday(env, u, d, await zyDict(env), zyAnno);
+      if (card && h) await env.DB.prepare("INSERT INTO ustate (uid, k, v, updated_at) VALUES (?1, 'hello', ?2, ?3) ON CONFLICT(uid, k) DO UPDATE SET v = excluded.v, updated_at = excluded.updated_at")
+        .bind(u.id, JSON.stringify(h), new Date().toISOString()).run();
+      return J({ card });
     }
     if (req.method === "POST" && p === "/api/water") {
       const { body, err } = await readBody(req, 256); if (err) return err;
